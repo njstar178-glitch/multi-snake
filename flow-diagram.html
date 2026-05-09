@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>Snake Game - Flow Diagram</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Segoe UI', sans-serif;
+            background: #1a1a2e;
+            color: #fff;
+            padding: 30px;
+            min-height: 100vh;
+        }
+        h1 {
+            text-align: center;
+            margin-bottom: 30px;
+            color: #00ff88;
+        }
+        .diagram {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 20px;
+        }
+        .row {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            justify-content: center;
+        }
+        .box {
+            padding: 15px 25px;
+            border-radius: 10px;
+            text-align: center;
+            min-width: 180px;
+        }
+        .box h3 { margin-bottom: 5px; font-size: 1rem; }
+        .box p { font-size: 0.75rem; opacity: 0.8; }
+
+        .user { background: linear-gradient(135deg, #00ff88, #00cc6a); color: #000; }
+        .input { background: linear-gradient(135deg, #4488ff, #2266dd); }
+        .process { background: linear-gradient(135deg, #ff6b6b, #dd4444); }
+        .bot { background: linear-gradient(135deg, #9b59b6, #8e44ad); }
+        .snake { background: linear-gradient(135deg, #f39c12, #e67e22); }
+        .collision { background: linear-gradient(135deg, #e74c3c, #c0392b); }
+        .food { background: linear-gradient(135deg, #2ecc71, #27ae60); }
+        .audio { background: linear-gradient(135deg, #00bcd4, #0097a7); }
+        .render { background: linear-gradient(135deg, #673ab7, #512da8); }
+        .canvas { background: linear-gradient(135deg, #1a1a2e, #16213e); border: 2px solid #3a3a5e; }
+        .dom { background: linear-gradient(135deg, #455a64, #37474f); }
+        .loop { background: linear-gradient(135deg, #ff69b4, #ff1493); }
+
+        .arrow {
+            font-size: 24px;
+            color: #666;
+        }
+        .arrow-down::before { content: '↓'; }
+        .arrow-right::before { content: '→'; }
+
+        .section {
+            background: rgba(255,255,255,0.05);
+            border: 1px solid #3a3a5e;
+            border-radius: 15px;
+            padding: 20px;
+            margin-bottom: 20px;
+        }
+        .section-title {
+            font-size: 1.2rem;
+            margin-bottom: 15px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid #3a3a5e;
+        }
+        .inline-flow {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+        .small-box {
+            padding: 8px 12px;
+            border-radius: 6px;
+            font-size: 0.8rem;
+        }
+    </style>
+</head>
+<body>
+    <h1>Snake Game - Complete Flow Diagram</h1>
+
+    <div class="diagram">
+        <!-- User Input Section -->
+        <div class="section">
+            <div class="section-title">1. USER INPUT</div>
+            <div class="inline-flow">
+                <div class="box user"><h3>User</h3><p>Keyboard / Click</p></div>
+                <span class="arrow arrow-right"></span>
+                <div class="box input"><h3>Event Handler</h3><p>keydown / click</p></div>
+                <span class="arrow arrow-right"></span>
+                <div class="box process"><h3>game.setDirection()</h3><p>Queue direction</p></div>
+                <span class="arrow arrow-right"></span>
+                <div class="box process"><h3>game.addBot()</h3><p>New bot</p></div>
+            </div>
+        </div>
+
+        <!-- Game Loop Section -->
+        <div class="section">
+            <div class="section-title">2. GAME LOOP (100ms interval = 10 FPS)</div>
+            <div class="row">
+                <div class="box loop"><h3>gameLoop()</h3><p>setInterval</p></div>
+            </div>
+            <span class="arrow arrow-down"></span>
+
+            <!-- Update Phase -->
+            <div class="row" style="flex-wrap: wrap; justify-content: center;">
+                <div class="box process" style="min-width: 220px;"><h3>game.update()</h3></div>
+            </div>
+            <span class="arrow arrow-down"></span>
+
+            <div class="row">
+                <div class="box bot"><h3>Bot AI</h3><p>decideDirection()</p></div>
+                <span class="arrow arrow-right"></span>
+                <div class="box food"><h3>findNearestFood()</h3><p>Manhattan dist</p></div>
+                <span class="arrow arrow-right"></span>
+                <div class="box bot"><h3>isDirectionSafe()</h3><p>Check obstacles</p></div>
+            </div>
+            <span class="arrow arrow-down"></span>
+
+            <div class="row">
+                <div class="box snake"><h3>Snake Movement</h3></div>
+                <span class="arrow arrow-right"></span>
+                <div class="box small-box" style="background:#444;">updateTimers()</div>
+                <span class="arrow arrow-right"></span>
+                <div class="box small-box" style="background:#444;">move()</div>
+                <span class="arrow arrow-right"></span>
+                <div class="box small-box" style="background:#00bfff;">if speedBoost → move again</div>
+            </div>
+            <span class="arrow arrow-down"></span>
+
+            <div class="row">
+                <div class="box collision"><h3>Collision Detection</h3></div>
+                <span class="arrow arrow-right"></span>
+                <div class="box small-box" style="background:#c0392b;">self-collision</div>
+                <span class="arrow arrow-right"></span>
+                <div class="box small-box" style="background:#c0392b;">other snake collision</div>
+                <span class="arrow arrow-right"></span>
+                <div class="box small-box" style="background:#ffd700;">invincible check</div>
+            </div>
+            <span class="arrow arrow-down"></span>
+
+            <div class="row">
+                <div class="box small-box" style="background:#c0392b;">died?</div>
+                <span class="arrow arrow-right"></span>
+                <div class="box food"><h3>turnBodyToFood()</h3><p>body → food dots</p></div>
+                <span class="arrow arrow-right"></span>
+                <div class="box process"><h3>respawn()</h3><p>reset snake</p></div>
+            </div>
+            <span class="arrow arrow-down"></span>
+
+            <div class="row">
+                <div class="box food"><h3>Food Collision</h3></div>
+                <span class="arrow arrow-right"></span>
+                <div class="box small-box" style="background:#c0c0c0;">silver +5</div>
+                <span class="arrow arrow-right"></span>
+                <div class="box small-box" style="background:#ffd700;">golden invinc.</div>
+                <span class="arrow arrow-right"></span>
+                <div class="box small-box" style="background:#cd7f32;">bronze speed</div>
+                <span class="arrow arrow-right"></span>
+                <div class="box small-box" style="background:#ff6b6b;">regular +1</div>
+            </div>
+            <span class="arrow arrow-down"></span>
+
+            <div class="row">
+                <div class="box food"><h3>spawnFood()</h3><p>Maintain 5 dots</p></div>
+                <span class="arrow arrow-right"></span>
+                <div class="box audio"><h3>playPopSound()</h3><p>if special</p></div>
+            </div>
+        </div>
+
+        <!-- Render Phase -->
+        <div class="section">
+            <div class="section-title">3. RENDER & UI UPDATE</div>
+            <div class="row">
+                <div class="box render"><h3>renderer.clear()</h3></div>
+                <span class="arrow arrow-right"></span>
+                <div class="box render"><h3>drawGrid()</h3></div>
+                <span class="arrow arrow-right"></span>
+                <div class="box render"><h3>drawFood() x5</h3></div>
+                <span class="arrow arrow-right"></span>
+                <div class="box render"><h3>drawSnake() xN</h3></div>
+            </div>
+            <span class="arrow arrow-down"></span>
+            <div class="row">
+                <div class="box canvas"><h3>Canvas</h3><p>600x600 grid</p></div>
+            </div>
+            <span class="arrow arrow-down"></span>
+            <div class="row">
+                <div class="box dom"><h3>updateScoreboard()</h3></div>
+                <span class="arrow arrow-right"></span>
+                <div class="box dom"><h3>DOM manipulation</h3></div>
+                <span class="arrow arrow-right"></span>
+                <div class="box dom"><h3>High score blink</h3></div>
+            </div>
+        </div>
+
+        <!-- Food Types Legend -->
+        <div class="section">
+            <div class="section-title">4. FOOD TYPES</div>
+            <div class="row">
+                <div class="box small-box" style="background:#ff6b6b;">Regular<br><small>89% / +1</small></div>
+                <div class="box small-box" style="background:#c0c0c0; color:#000;">Silver<br><small>5% / +5</small></div>
+                <div class="box small-box" style="background:#ffd700; color:#000;">Golden<br><small>1% / 3s invinc</small></div>
+                <div class="box small-box" style="background:#cd7f32; color:#000;">Bronze<br><small>5% / +2 + speed</small></div>
+            </div>
+        </div>
+
+        <!-- Special Effects -->
+        <div class="section">
+            <div class="section-title">5. SPECIAL EFFECTS</div>
+            <div class="row">
+                <div class="box" style="background:#ffd700; color:#000; min-width: 250px;">
+                    <h3>Invincibility (Golden)</h3>
+                    <p>3 sec / 30 ticks / golden glow</p>
+                    <p>Kills anything it touches</p>
+                </div>
+                <span class="arrow arrow-right"></span>
+                <div class="box" style="background:#00bfff; color:#000; min-width: 250px;">
+                    <h3>Speed Boost (Bronze)</h3>
+                    <p>3 sec / 30 ticks / blue glow</p>
+                    <p>2x movement speed</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Audio -->
+        <div class="section">
+            <div class="section-title">6. AUDIO (Web Audio API)</div>
+            <div class="row">
+                <div class="box" style="background:#c0c0c0; color:#000;">Silver: 800Hz sine</div>
+                <div class="box" style="background:#ffd700; color:#000;">Golden: 1200Hz triangle</div>
+                <div class="box" style="background:#cd7f32; color:#000;">Bronze: 500Hz square</div>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

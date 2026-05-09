@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Multi Snake Game</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <h1>SNAKE GAME</h1>
+
+    <div class="game-container">
+        <canvas id="gameCanvas" width="600" height="600"></canvas>
+
+        <div class="scoreboard">
+            <h2>Scoreboard</h2>
+            <div id="scoreList"></div>
+            <button id="newBotBtn" class="new-bot-btn">New Bot</button>
+        </div>
+    </div>
+
+    <div class="controls">
+        Use <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> or <kbd>Arrow Keys</kbd> to move &nbsp;|&nbsp; Press <kbd>N</kbd> to add bot
+    </div>
+
+    <div class="food-legend">
+        <h3>Food Types</h3>
+        <div class="legend-items">
+            <div class="legend-item">
+                <div class="legend-food regular-food"></div>
+                <span>Regular: +1 length, +1 score</span>
+            </div>
+            <div class="legend-item">
+                <div class="legend-food golden-food"></div>
+                <span>Golden: Invincible for 3 seconds</span>
+            </div>
+            <div class="legend-item">
+                <div class="legend-food silver-food"></div>
+                <span>Silver: +5 length, +5 score</span>
+            </div>
+            <div class="legend-item">
+                <div class="legend-food bronze-food"></div>
+                <span>Bronze: +2 length, +2 score, 2x speed for 3 seconds</span>
+            </div>
+        </div>
+    </div>
+
+    <script src="snake.js"></script>
+    <script src="bot.js"></script>
+    <script src="renderer.js"></script>
+    <script src="game.js"></script>
+    <script>
+        const canvas = document.getElementById('gameCanvas');
+        const gridWidth = 30;
+        const gridHeight = 30;
+        const cellSize = 20;
+
+        const game = new Game(canvas, gridWidth, gridHeight, cellSize);
+
+        function updateScoreboard() {
+            const scoreList = document.getElementById('scoreList');
+            scoreList.innerHTML = '';
+
+            const snakes = game.getSnakes();
+
+            snakes.forEach((snake, index) => {
+                const item = document.createElement('div');
+                const isPlayer = !snake.isBot;
+                const isDynamicBot = snake.isBot && !['Bot 1', 'Bot 2', 'Bot 3'].includes(snake.name);
+                item.className = `score-item ${isPlayer ? 'player' : isDynamicBot ? 'dynamic-bot' : snake.name.replace(' ', '').toLowerCase()}`;
+
+                const nameSpan = document.createElement('span');
+                nameSpan.className = 'snake-name';
+                nameSpan.innerHTML = `<span class="snake-dot" style="background:${snake.color};box-shadow:0 0 8px ${snake.color}"></span>${snake.name}`;
+
+                const scoresDiv = document.createElement('div');
+                scoresDiv.className = 'scores-container';
+
+                const scoreSpan = document.createElement('span');
+                scoreSpan.className = 'score-value' + (snake.isNewHighScore ? ' high-score-blink' : '');
+                scoreSpan.textContent = snake.score;
+
+                const highScoreSpan = document.createElement('span');
+                highScoreSpan.className = 'high-score-value';
+                highScoreSpan.textContent = `Best: ${snake.highScore}`;
+
+                scoresDiv.appendChild(scoreSpan);
+                scoresDiv.appendChild(highScoreSpan);
+
+                item.appendChild(nameSpan);
+                item.appendChild(scoresDiv);
+                scoreList.appendChild(item);
+
+                if (snake.isNewHighScore) {
+                    setTimeout(() => { snake.isNewHighScore = false; }, 1000);
+                }
+            });
+        }
+
+        document.addEventListener('keydown', (e) => {
+            switch(e.key) {
+                case 'ArrowUp':
+                case 'w':
+                case 'W':
+                    game.setPlayerDirection(0, -1);
+                    e.preventDefault();
+                    break;
+                case 'ArrowDown':
+                case 's':
+                case 'S':
+                    game.setPlayerDirection(0, 1);
+                    e.preventDefault();
+                    break;
+                case 'ArrowLeft':
+                case 'a':
+                case 'A':
+                    game.setPlayerDirection(-1, 0);
+                    e.preventDefault();
+                    break;
+                case 'ArrowRight':
+                case 'd':
+                case 'D':
+                    game.setPlayerDirection(1, 0);
+                    e.preventDefault();
+                    break;
+                case 'n':
+                case 'N':
+                    game.addBot();
+                    e.preventDefault();
+                    break;
+            }
+        });
+
+        document.getElementById('newBotBtn').addEventListener('click', () => {
+            game.addBot();
+        });
+
+        function gameLoop() {
+            game.update();
+            game.render();
+            updateScoreboard();
+        }
+
+        setInterval(gameLoop, 100);
+    </script>
+</body>
+</html>
